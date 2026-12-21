@@ -426,9 +426,13 @@ void runBenchmarks()
 
         int *searchIDs = new int[testCount];
 
+        // Select search IDs from across the entire dataset
         for (int i = 0; i < testCount; i++)
-            searchIDs[i] = data[i].bookID;
+        {
+            int index = (i * (n - 1)) / (testCount - 1);
 
+            searchIDs[i] = data[index].bookID;
+        }
         // -------- ARRAY --------
 
         BookArray array(n);
