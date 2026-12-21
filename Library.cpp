@@ -618,8 +618,174 @@ void runBenchmarks()
     cout << "\nCSV file created: benchmark_results.csv\n";
 }
 
-// ============ INTERACTIVE LIBRARY SYSTEM ============
-void interactiveMenu()
+// ============ MIXED OPERATIONS BENCHMARK ============
+void runMixedOperations()
+{
+    const int initialCount = 10000;
+    const int operationCount = 10000;
+
+    Book *data = generateBooks(initialCount);
+
+    // Create all three structures
+    BookArray array(initialCount + operationCount);
+    BookList list;
+    BookBST tree;
+
+    // Load the same initial records
+    for (int i = 0; i < initialCount; i++)
+    {
+        array.insert(data[i]);
+        list.insert(data[i]);
+        tree.insert(data[i]);
+    }
+
+    cout << "\n========== MIXED OPERATIONS BENCHMARK ==========\n";
+    cout << "Initial records: " << initialCount << "\n";
+    cout << "Total operations: " << operationCount << "\n";
+    cout << "Operation pattern: Search, Insert, Delete\n\n";
+
+    // -------- ARRAY TEST --------
+    auto start = chrono::high_resolution_clock::now();
+
+    for (int i = 0; i < operationCount; i++)
+    {
+        if (i % 3 == 0)
+        {
+            int id = data[(i * 7919) % initialCount].bookID;
+            array.search(id);
+        }
+        else if (i % 3 == 1)
+        {
+            Book b;
+            b.bookID = 1100000000 + i;
+            b.title = "MixedBook";
+            b.author = "TestAuthor";
+            b.category = "General";
+            b.available = true;
+
+            array.insert(b);
+        }
+        else
+        {
+            int id = 1100000000 + (i - 1);
+            array.removeBook(id);
+        }
+    }
+
+    auto stop = chrono::high_resolution_clock::now();
+
+    double arrayTime =
+        chrono::duration<double, milli>(stop - start).count();
+
+    // -------- LINKED LIST TEST --------
+    start = chrono::high_resolution_clock::now();
+
+    for (int i = 0; i < operationCount; i++)
+    {
+        if (i % 3 == 0)
+        {
+            int id = data[(i * 7919) % initialCount].bookID;
+            list.search(id);
+        }
+        else if (i % 3 == 1)
+        {
+            Book b;
+            b.bookID = 1100000000 + i;
+            b.title = "MixedBook";
+            b.author = "TestAuthor";
+            b.category = "General";
+            b.available = true;
+
+            list.insert(b);
+        }
+        else
+        {
+            int id = 1100000000 + (i - 1);
+            list.removeBook(id);
+        }
+    }
+
+    stop = chrono::high_resolution_clock::now();
+
+    double listTime =
+        chrono::duration<double, milli>(stop - start).count();
+
+    // -------- BST TEST --------
+    start = chrono::high_resolution_clock::now();
+
+    for (int i = 0; i < operationCount; i++)
+    {
+        if (i % 3 == 0)
+        {
+            int id = data[(i * 7919) % initialCount].bookID;
+            tree.search(id);
+        }
+        else if (i % 3 == 1)
+        {
+            Book b;
+            b.bookID = 1100000000 + i;
+            b.title = "MixedBook";
+            b.author = "TestAuthor";
+            b.category = "General";
+            b.available = true;
+
+            tree.insert(b);
+        }
+        else
+        {
+            int id = 1100000000 + (i - 1);
+            tree.removeBook(id);
+        }
+    }
+
+    stop = chrono::high_resolution_clock::now();
+
+    double treeTime =
+        chrono::duration<double, milli>(stop - start).count();
+
+    // -------- DISPLAY RESULTS --------
+    cout << fixed << setprecision(3);
+
+    cout << left
+         << setw(20) << "Structure"
+         << setw(18) << "Time(ms)"
+         << "Final Records\n";
+
+    cout << setw(20) << "Unsorted Array"
+         << setw(18) << arrayTime
+         << array.getCount() << "\n";
+
+    cout << setw(20) << "Linked List"
+         << setw(18) << listTime
+         << list.getCount() << "\n";
+
+    cout << setw(20) << "BST"
+         << setw(18) << treeTime
+         << tree.getCount() << "\n";
+
+    // Save results separately
+    ofstream csv("mixed_operations_results.csv");
+
+    csv << "Structure,Operations,Time_ms,FinalRecords\n";
+
+    csv << "Unsorted Array," << operationCount << ","
+        << arrayTime << "," << array.getCount() << "\n";
+
+    csv << "Linked List," << operationCount << ","
+        << listTime << "," << list.getCount() << "\n";
+
+    csv << "BST," << operationCount << ","
+        << treeTime << "," << tree.getCount() << "\n";
+
+    csv.close();
+
+    delete[] data;
+
+    cout << "\nCSV file created: mixed_operations_results.csv\n";
+}
+                                 // ============ INTERACTIVE LIBRARY SYSTEM ============
+
+                                 void interactiveMenu()
 {
 
     const int n = 50000;
@@ -779,9 +945,9 @@ void interactiveMenu()
 }
 
 // ============ MAIN FUNCTION ============
+
 int main()
 {
-
     int choice;
 
     cout << "=====================================\n";
@@ -790,25 +956,25 @@ int main()
 
     cout << "1. Run performance benchmarks\n";
     cout << "2. Open interactive library system\n";
+    cout << "3. Run mixed operations benchmark\n";
 
     cout << "Enter choice: ";
     cin >> choice;
 
     if (choice == 1)
     {
-
         runBenchmarks();
     }
-
     else if (choice == 2)
     {
-
         interactiveMenu();
     }
-
+    else if (choice == 3)
+    {
+        runMixedOperations();
+    }
     else
     {
-
         cout << "Invalid choice.\n";
     }
 

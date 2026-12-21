@@ -1,0 +1,4 @@
+Structure,Operations,Time_ms,FinalRecords
+Unsorted Array,10000,153.036,10000
+Linked List,10000,102.441,10000
+BST,10000,9.0622,10000
